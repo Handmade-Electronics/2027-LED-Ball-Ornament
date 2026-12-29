@@ -4,7 +4,7 @@ A battery-powered, USB-C rechargeable ornament with 137 white LEDs.
 
 | Front | Back |
 |---|---|
-| ![3D render of the front, showing the LED grid](hardware/front.png) | ![3D render of the back, showing the electronics and USB-C port](hardware/back.png) |
+| ![3D render of the front, showing the LED grid](images/front.png) | ![3D render of the back, showing the electronics and USB-C port](images/back.png) |
 
 > **Status: rev 4 PCB prototype on order.** This board has not been built or
 > tested yet, so I don't recommend ordering your own until it has been.
@@ -30,6 +30,7 @@ A battery-powered, USB-C rechargeable ornament with 137 white LEDs.
 
 - [`hardware/`](hardware): KiCad 10 schematic, two-layer board, footprint and 3D models
 - [`firmware/`](firmware): code (coming later)
+- [`images/`](images): pictures of the board
 
 To view the design, open `hardware/2027-ornament.kicad_pro` in KiCad 10 or newer.
 
