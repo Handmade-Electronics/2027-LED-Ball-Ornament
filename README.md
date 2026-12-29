@@ -8,7 +8,7 @@ A battery-powered, USB-C rechargeable ornament with 137 white LEDs.
 
 > **Status: rev 5 design, PCB prototype not ordered yet.** This board has not been built or
 > tested yet, so I don't recommend ordering your own until it has been.
-> The firmware is still to come.
+> The firmware is written, but has only been tested on a computer model of the board.
 
 ## Hardware
 
@@ -31,7 +31,7 @@ A battery-powered, USB-C rechargeable ornament with 137 white LEDs.
 ## Folders
 
 - [`hardware/`](hardware): KiCad 10 schematic, two-layer board, footprint and 3D models
-- [`firmware/`](firmware): code (coming later)
+- [`firmware/`](firmware): Arduino code, with setup and upload instructions
 - [`images/`](images): pictures of the board
 
 To view the design, open `hardware/2027-ornament.kicad_pro` in KiCad 10 or newer.
@@ -45,7 +45,7 @@ these files commercially, is not allowed.** For commercial use, contact Handmade
 at [owner@handmade-electronics.com](mailto:owner@handmade-electronics.com) for permission.
 
 - **Hardware and pictures:** [CC BY-NC-SA 4.0](hardware/LICENSE)
-- **Firmware:** [PolyForm Noncommercial 1.0.0](firmware/LICENSE)
+- **Firmware:** [PolyForm Noncommercial 1.0.0](firmware/LICENSE), except the font, which has its own BSD license
 
 The STEP models in `hardware/3d` come from other authors, including the KiCad
 library. They keep their own licenses, which are listed at the top of each file.
