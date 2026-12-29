@@ -6,7 +6,7 @@ A battery-powered, USB-C rechargeable ornament with 137 white LEDs.
 |---|---|
 | ![3D render of the front, showing the LED grid](images/front.png) | ![3D render of the back, showing the electronics and USB-C port](images/back.png) |
 
-> **Status: rev 4 PCB prototype on order.** This board has not been built or
+> **Status: rev 5 design, PCB prototype not ordered yet.** This board has not been built or
 > tested yet, so I don't recommend ordering your own until it has been.
 > The firmware is still to come.
 
@@ -22,8 +22,10 @@ A battery-powered, USB-C rechargeable ornament with 137 white LEDs.
 | 3.3 V regulator | HT7333-A |
 | USB to serial | CH340N |
 
-- Runs from USB while the battery charges, and switches over automatically.
-- Has an on/off switch, a reset button and a function button.
+- **Switch ON:** the LEDs run from USB when it's plugged in (while the battery charges), and from the battery when it isn't.
+- **Switch OFF:** the LEDs stay dark, but the battery still charges when USB is plugged in.
+- The switch must be ON to upload code.
+- Has a reset button and a function button.
 - Has six programming pads for loading the bootloader with a 3.3 V programmer.
 
 ## Folders
