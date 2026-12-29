@@ -17,7 +17,7 @@ A battery-powered, USB-C rechargeable ornament with 137 white LEDs.
 | Microcontroller | ATmega328PB at 8 MHz |
 | LED driver | IS31FL3731 (not the IS31FL3731C), I2C address 0x74 |
 | LEDs | 137 white, 0805 |
-| Battery | 450 mAh LiPo, 36 x 36 mm |
+| Battery | 450 mAh single-cell Li-Po, size 503030 (nominally 5 x 30 x 30 mm) |
 | Battery charger | TP4057, about 100 mA |
 | 3.3 V regulator | HT7333-A |
 | USB to serial | CH340N |
