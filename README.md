@@ -6,7 +6,7 @@ A battery-powered, USB-C rechargeable ornament with 137 white LEDs.
 |---|---|
 | ![3D render of the front, showing the LED grid](images/front.png) | ![3D render of the back, showing the electronics and USB-C port](images/back.png) |
 
-> **Status: rev 5 design, PCB prototype not ordered yet.** This board has not been built or
+> **Status: rev 5, PCB prototype on order.** This board has not been built or
 > tested yet, so I don't recommend ordering your own until it has been.
 > The firmware is written, but has only been tested on a computer model of the board.
 
