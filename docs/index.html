@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>2027 LED Ball Ornament patterns</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:dark;background:#3d0912;color:#fff3e2;font:17px/1.5 "Josefin Sans","Century Gothic",sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:clamp(18px,3vw,40px) max(4vw,16px) 48px}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;margin:0 0 8px}
+h2{font-size:clamp(28px,3.6vw,40px);line-height:1.05;margin:0 0 10px}
+h3{font-size:24px;line-height:1.1;margin:30px 0 10px}
+p{margin:0 0 14px;max-width:62ch}
+.top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,4vw,56px);align-items:center;margin:14px 0 26px}
+.top canvas{width:100%;max-width:560px;display:block;margin:auto}
+canvas{aspect-ratio:92/102}
+.row{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-top:20px}
+label{display:flex;gap:10px;align-items:center}
+input{accent-color:#f0c04e;width:150px;height:44px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+#play{background:#f0c04e;color:#3d0912;font-weight:700;border-radius:24px;padding:6px 26px 3px;min-height:44px}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+nav{max-width:960px}
+nav button{align-self:start;padding:10px 6px 8px;border-radius:14px;line-height:1.2}
+nav canvas{width:100%;display:block;margin-bottom:6px}
+nav button[aria-pressed=true]{background:#6d1420;box-shadow:inset 0 0 0 2px #f0c04e}
+nav small{display:block;font-size:14px;color:#efc9b0}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.note{color:#efc9b0;font-size:16px;margin-top:26px;max-width:80ch}
+@media(max-width:820px){nav{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:560px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}.top{grid-template-columns:minmax(0,1fr)}.top canvas{max-width:330px}}
+</style></head><body><main>
+<h1>Patterns on the LED Ball Ornament</h1>
+<p>An animation of the 137 LEDs, with the real spacing. Pick one to see it large.</p>
+<section class="top"><canvas id="big" role="img" aria-label="Ornament showing the chosen pattern"></canvas>
+<div><h2 id="name"></h2><p id="what"></p><p><strong>How it works:</strong> <span id="diff"></span></p>
+<div class="row"><button id="play">Pause</button><label for="speed">Speed <input id="speed" type="range" min="1" max="9" value="7"><span id="sv">7</span></label></div></div></section>
+<h3>In the order the FUNCTION button shows them</h3><p>Each short press goes to the next number. After 18 come the scrolling text and auto mode, then 1 again.</p><nav id="list" aria-label="Patterns in order"></nav>
+<p class="note">Each frame uses the same math and timing as the program. Random patterns, such as rain and snow, play out differently every time. How bright the LEDs look and how much their light blends will differ on the real board.</p>
+</main><script>
+{
+const A=[160,164,168,173,179,185,192,199,205,211,216,220,224,156,160,165,170,176,184,192,200,208,214,219,224,228,152,155,160,166,173,182,192,202,211,218,224,229,232,147,150,154,160,168,179,192,205,216,224,230,234,237,141,144,147,152,160,173,192,211,224,232,237,240,243,135,136,138,141,147,160,192,224,237,243,246,248,249,128,128,128,128,128,128,0,0,0,0,0,0,0,121,120,118,115,109,96,64,32,19,13,10,8,7,115,112,109,104,96,83,64,45,32,24,19,16,13,109,106,102,96,88,77,64,51,40,32,26,22,19,104,101,96,90,83,74,64,54,45,38,32,27,24,100,96,91,86,80,72,64,56,48,42,37,32,28,96,92,88,83,77,71,64,57,51,45,40,36,32];
+const D=[136,125,115,107,101,97,96,97,101,107,115,125,136,125,113,102,93,86,82,80,82,86,93,102,113,125,115,102,91,80,72,66,64,66,72,80,91,102,115,107,93,80,68,58,51,48,51,58,68,80,93,107,101,86,72,58,45,36,32,36,45,58,72,86,101,97,82,66,51,36,23,16,23,36,51,66,82,97,96,80,64,48,32,16,0,16,32,48,64,80,96,97,82,66,51,36,23,16,23,36,51,66,82,97,101,86,72,58,45,36,32,36,45,58,72,86,101,107,93,80,68,58,51,48,51,58,68,80,93,107,115,102,91,80,72,66,64,66,72,80,91,102,115,125,113,102,93,86,82,80,82,86,93,102,113,125,136,125,115,107,101,97,96,97,101,107,115,125,136];
+const heartOf=[113,106,101,100,105,123,192,123,105,100,101,106,113,103,94,87,83,85,98,160,98,85,83,87,94,103,95,84,75,69,67,75,128,75,67,69,75,84,95,91,78,66,56,51,53,96,53,51,56,66,78,91,91,75,61,48,38,33,64,33,38,48,61,75,91,96,79,62,45,30,19,32,19,30,45,62,79,96,108,90,72,54,36,18,0,18,36,54,72,90,108,125,107,89,72,55,37,17,37,55,72,89,107,125,144,126,109,92,75,57,33,57,75,92,109,126,144,164,146,129,112,94,76,50,76,94,112,129,146,164,184,166,149,132,114,95,66,95,114,132,149,166,184,204,187,169,152,133,113,83,113,133,152,169,187,204,224,207,189,171,152,131,99,131,152,171,189,207,224];
+const turnOf=[192,192,192,192,223,241,0,15,33,64,64,64,64,192,192,208,225,236,246,0,10,20,31,48,64,64,192,205,221,231,240,248,0,8,16,25,35,51,64,192,215,226,234,242,249,0,7,14,22,30,41,64,204,219,228,236,243,249,0,7,13,20,28,37,52,208,220,229,237,243,250,0,6,13,19,27,36,48,210,221,229,237,243,250,0,6,13,19,27,35,46,208,220,229,237,243,250,0,6,13,19,27,36,48,204,219,228,236,243,249,0,7,13,20,28,37,52,192,215,226,234,242,249,0,7,14,22,30,41,64,192,205,221,231,240,248,0,8,16,25,35,51,64,192,192,208,225,236,246,0,10,20,31,48,64,64,192,192,192,192,223,241,0,15,33,64,64,64,64];
+const W = [5, 9, 11, 11, 13, 13, 13, 13, 13, 11, 11, 9, 5];
+const fade = p => { p &= 255; return p < 128 ? p * 2 : (255 - p) * 2; };
+const tail = p => { p &= 255; return p < 224 ? p + (p >> 3) : (255 - p) * 8; };
+const formula = {
+  pinwheel: (a, d, t) => tail(a * 4 + d - t * 6),
+  beacon: (a, d, t) => tail(a - t * 4),
+  gears: (a, d, t) => d < 56 ? fade(a * 3 - t * 5) : fade(a * 6 + t * 5),
+  galaxy: (a, d, t) => fade(a * 2 + ((d * (fade(t) - 127)) >> 5) - t * 4),
+  flower: (a, d, t) => fade(d * 2 + (fade(a * 6 - t * 3) >> 1) - t * 4),
+  orbits: (a, d, t) => { const r = (d + 8) >> 4; return tail((r & 1 ? a : -a) + r * 90 - t * (9 - r)); },
+  swirl: (a, d, t) => fade(a * 2 + d * 2 - t * 4),
+};
+Object.assign(formula, {
+  heart: (a, d, t, i) => tail(heartOf[i] * 2 - t * 4),
+  globe: (a, d, t, i) => fade(turnOf[i] * 4 + Math.floor(i / 13) * 14 - t * 4),
+  star: (a, d, t, i) => {
+    const x = Math.abs(i % 13 - 6), y = Math.abs(Math.floor(i / 13) - 6), pulse = fade(t * 3);
+    const s = Math.min(x, y), l = Math.max(x, y);
+    return Math.max(255 - s * 90 - l * (22 + Math.floor((255 - pulse) / 6)),
+      255 - (l - s) * 90 - l * (28 + Math.floor(pulse / 6)), Math.floor(fade(d * 2 - t * 4) / 5));
+  },
+});
+// These two remember what they did before. Each call to step() is one step.
+const random = (a, b) => a + Math.floor(Math.random() * (b - a));
+const fireworkLevel = (list, i) => {
+  let best = 0;
+  for (const f of list) {
+    if (f.age >= 72) continue;
+    const x = Math.abs(i % 13 - f.x), y = Math.abs(Math.floor(i / 13) - f.y);
+    const d = x > y ? x * 16 + y * 6 : y * 16 + x * 6, behind = f.age * 2 - d;
+    if (behind < 0 || behind >= 80) continue;
+    best = Math.max(best, (255 - Math.floor(f.age * 7 / 2)) * (255 - behind * 3) >> 8);
+  }
+  return best;
+};
+function makeFireworks() {
+  const list = [0, 1, 2].map(i => ({ x: 6, y: 6, age: 256 - i * 24 & 255 }));
+  return { step() { for (const f of list) {
+    f.age = f.age + 1 & 255;
+    if (f.age === 0) { f.x = random(2, 11); f.y = random(2, 11); } else if (f.age === 72) f.age = 256 - random(1, 24);
+  } }, level: i => fireworkLevel(list, i) };
+}
+const inBall = (x, y) => y >= 0 && y < 13 && Math.abs(x - 6) <= (W[y] - 1) / 2;
+const nextLife = cells => cells.map((v, i) => {
+  const x = i % 13, y = Math.floor(i / 13); let n = 0;
+  if (!inBall(x, y)) return 0;
+  for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) if ((p || q) && inBall(x + p, y + q)) n += cells[i + q * 13 + p];
+  return n === 3 || (v && n === 2) ? 1 : 0;
+});
+const lifeFade = (level, alive) => alive ? level + ((258 - level) >> 2) : level - ((level + 7) >> 3);
+function makeLife() {
+  let cells = Array(169).fill(0), before = cells, levels = cells.slice(), age = 60, t = 0;
+  return { step() {
+    if (t++ % 20 === 0) {
+      const restart = age >= 60;
+      const next = restart ? cells.map((v, i) => inBall(i % 13, Math.floor(i / 13)) && random(0, 5) < 2 ? 1 : 0) : nextLife(cells);
+      const repeats = next.every((v, i) => v === before[i]);
+      before = cells; cells = next;
+      age = restart ? 0 : repeats && age < 57 ? 57 : age + 1;
+    }
+    levels = levels.map((v, i) => lifeFade(v, cells[i]));
+  }, level: i => levels[i] };
+}
+// The patterns already in the program.
+const scramble = i => { i = (i * 167 + 13) & 255; i ^= i >> 3; i = (i * 29) & 255; return i ^ (i >> 4); };
+const col = i => i % 13, row = i => Math.floor(i / 13);
+const picture = rows => rows.split(' ').flatMap(r => [...r].map(Number));
+const snowflake = picture('0000001000000 0000101010000 0010011100100 0001001001000 0100101010010 0010011100100 1111111111111 0010011100100 0100101010010 0001001001000 0010011100100 0000101010000 0000001000000');
+const tree = picture('0000001000000 0000011100000 0000011100000 0000111110000 0001111111000 0000111110000 0001111111000 0011111111100 0001111111000 0011111111100 0111111111110 0000011100000 0000011100000');
+Object.assign(formula, {
+  sweep: (a, d, t, i) => fade(col(i) * 18 - t * 4),
+  ripples: (a, d, t) => fade(d * 2 - t * 4),
+  diagonal: (a, d, t, i) => fade((col(i) + row(i)) * 14 - t * 4),
+  starlight: (a, d, t, i) => { const m = scramble(i); return fade(m + t * (1 + (m >> 3) % 4)); },
+  snowflake: (a, d, t, i) => snowflake[i] ? 95 + (fade(t * 2) >> 3) * 5 : 0,
+  tree: (a, d, t, i) => {
+    if (i === 6) return 255;
+    if (!tree[i]) return 0;
+    const m = scramble(i), y = row(i);
+    return y > 0 && y < 11 && m % 4 === 0 ? Math.max(90, fade(m + t * (2 + (m >> 4) % 3))) : 90;
+  },
+});
+const rainLevel = (drop, y) => { const b = drop - y * 16; return b >= 0 && b < 80 ? 255 - b * 3 : 0; };
+function makeRain() {
+  const newDrop = () => ({ at: -random(0, 192), speed: random(6, 14) });
+  const drops = Array.from({ length: 13 }, newDrop);
+  return { step() { drops.forEach((p, x) => { if (p.at >= 288) Object.assign(p, newDrop()); p.at += p.speed; }); },
+    level: i => rainLevel(drops[col(i)].at, row(i)) };
+}
+function makeSnow() {
+  let c = Array(169).fill(0);
+  return { step() {
+    c = Array(13).fill(0).concat(c.slice(0, 156));
+    c[random(0, 13)] = random(120, 256);
+    if (random(0, 2)) c[random(0, 13)] = random(120, 256);
+  }, level: i => c[i] };
+}
+const twinkleFade = v => Math.floor(v * 15 / 16);
+function makeTwinkle() {
+  let c = Array(169).fill(0);
+  return { step() { c = c.map(twinkleFade); c[random(0, 169)] = 255; if (random(0, 16) === 0) c[random(0, 169)] = 255; }, level: i => c[i] };
+}
+
+const info = [
+  ['tree', 'Tree', 'A softly lit tree with twinkling lights and a bright star on top.', 'some of the LEDs in the tree fade up and down, and the rest stay dim.'],
+  ['snowflake', 'Snowflake', 'A snowflake picture glows and dims.', 'it never goes fully dark.'],
+  ['star', 'Star', 'A twinkling star sits on the center LED, over a faint glow that moves outward.', 'the straight and slanted rays take turns growing.'],
+  ['heart', 'Heart', 'Heart-shaped rings bloom out from the center LED, one after another.', 'each heart has a bright outline and fades out behind it.'],
+  ['rain', 'Rain', 'Drops fall down every column, each with a fading tail.', 'every drop has its own speed and waits a random time before it falls.'],
+  ['starlight', 'Starlight', 'Every LED fades in and out by itself.', 'each LED has its own speed and starting point.'],
+  ['snow', 'Snow', 'Dots of light fall one row at a time.', 'each flake has a random brightness. There is no fading between rows.'],
+  ['twinkle', 'Twinkle', 'Random LEDs flash and fade away.', 'a new LED flashes on every step, and the whole screen slowly dims. About 50% more LEDs are on at a time than before.'],
+  ['swirl', 'Swirl', 'Two soft curved arms turn around the middle.', 'each LED fades depending on its direction and its distance from the center.'],
+  ['pinwheel', 'Pinwheel', 'Four curved blades spin around the center LED.', 'each blade has a bright front edge and fades out behind it.'],
+  ['beacon', 'Beacon', 'One beam sweeps around like a lighthouse.', 'every LED flashes as the beam passes, then fades until it comes back.'],
+  ['gears', 'Gears', 'A three-bladed wheel in the middle turns one way while a six-bladed ring turns the other way.', 'the blades fade softly on both sides.'],
+  ['galaxy', 'Galaxy', 'Two arms wind up into a tight spiral, straighten out, then wind the other way.', 'like the swirl, but the curve keeps changing.'],
+  ['flower', 'Flower', 'Six-petaled rings bloom out from the center LED.', 'the petals slowly turn as they grow.'],
+  ['orbits', 'Orbits', 'Six rings of light circle the center LED.', 'neighboring rings run in opposite directions, and the inner ones turn faster.'],
+  ['globe', 'Globe', 'Slanted stripes run around the ball, so the flat ornament seems to turn.', 'the stripes get narrower toward the edges, like on a real ball.'],
+  ['ripples', 'Ripples', 'Rings of light spread out from the center LED.', 'each LED fades in and out, depending on how far it is from the center.'],
+  ['life', 'Life', "Conway's Game of Life. Every LED is a cell that lives or dies depending on its eight neighbors.", 'new cells fade in and dying cells fade out. When nothing new happens, it starts again from random cells.'],
+];
+const leds = [];
+W.forEach((w, y) => { for (let x = (13 - w) / 2; x < (13 + w) / 2; x++) leds.push([x, y]); });
+const PITCH = 5.95, CX = 46, CY = 56;           // millimeters on a 92 x 102 drawing
+const hub = ['pinwheel', 'beacon', 'gears', 'galaxy', 'orbits'];   // these keep the center LED on
+const live = { rain: makeRain(), snow: makeSnow(), twinkle: makeTwinkle(), life: makeLife() };
+const steps = {}, due = {};
+for (const [k] of info) { steps[k] = due[k] = 0; }
+const advance = (k, n) => { steps[k] += n; if (live[k]) while (n--) live[k].step(); };
+const $ = id => document.getElementById(id);
+const glow = document.createElement('canvas'); glow.width = glow.height = 128;
+{ const g = glow.getContext('2d'), r = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.2, 'rgba(246,249,255,.9)');
+  r.addColorStop(.42, 'rgba(225,235,255,.28)'); r.addColorStop(1, 'rgba(215,228,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 128, 128); }
+function board(px) {
+  const c = document.createElement('canvas'); c.width = px; c.height = px * 102 / 92;
+  const g = c.getContext('2d'); g.scale(px / 92, px / 92);
+  const gold = g.createLinearGradient(10, 5, 80, 100);
+  gold.addColorStop(0, '#ffe39a'); gold.addColorStop(.5, '#dca63a'); gold.addColorStop(1, '#a8741c');
+  g.fillStyle = gold; g.beginPath(); g.roundRect(CX - 9, 1.5, 18, 14, 1.5); g.fill();
+  g.beginPath(); g.arc(CX, CY, 44.6, 0, 7); g.fill();
+  const red = g.createRadialGradient(34, 40, 4, CX, CY, 44);
+  red.addColorStop(0, '#a01624'); red.addColorStop(1, '#6b0c17');
+  g.fillStyle = red; g.beginPath(); g.arc(CX, CY, 42, 0, 7); g.fill();
+  g.fillStyle = '#3d0912'; g.beginPath(); g.arc(CX, 6.5, 2, 0, 7); g.fill();
+  g.fillStyle = '#6e3a34';
+  for (const [x, y] of leds) g.fillRect(CX + (x - 6) * PITCH - 1, CY + (y - 6) * PITCH - .62, 2, 1.25);
+  return c;
+}
+function view(canvas, size) {
+  const px = Math.round(size * Math.min(devicePixelRatio || 1, 2));
+  canvas.width = px; canvas.height = Math.round(px * 102 / 92);
+  return { g: canvas.getContext('2d'), base: board(px), k: px / 92 };
+}
+function draw(v, key, t) {
+  const { g, k } = v;
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.drawImage(v.base, 0, 0);
+  g.globalCompositeOperation = 'lighter';
+  const s = 9.4 * k;
+  for (const [x, y] of leds) {
+    const i = y * 13 + x;
+    const level = live[key] ? live[key].level(i) : i === 84 && hub.includes(key) ? 255 : formula[key](A[i], D[i], t, i);
+    if (!level) continue;
+    g.globalAlpha = level / 255;
+    g.drawImage(glow, (CX + (x - 6) * PITCH) * k - s / 2, (CY + (y - 6) * PITCH) * k - s / 2, s, s);
+  }
+}
+const added = [];
+const tile = ([k, n], i) => `<button data-k="${k}"><canvas aria-hidden="true"></canvas><b>${i + 1}</b> ${n}${added.includes(k) ? '<small>new</small>' : ''}</button>`;
+$('list').innerHTML = info.map(tile).join('');
+const buttons = [...document.querySelectorAll('nav button')];
+const small = buttons.map(b => view(b.firstChild, 190));
+const big = view($('big'), 560);
+let chosen = 'tree', last = 0;
+let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PACE = [18, 16, 14, 12, 10, 8, 7, 5, 4];
+// Milliseconds per step, as the program times it. Drawing takes about 15 at least.
+const period = k => Math.max(Math.floor((k === 'snow' ? 12 : 3) * PACE[$('speed').value - 1] / 7) * 12.5, 15);
+const paint = i => { const k = info[i][0]; draw(small[i], k, steps[k]); if (k === chosen) draw(big, k, steps[k]); };
+function choose(k) {
+  const it = info.find(i => i[0] === k); if (!it) return;
+  chosen = k; $('name').textContent = `${info.indexOf(it) + 1}. ${it[1]}`; $('what').textContent = it[2]; $('diff').textContent = it[3];
+  buttons.forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); draw(big, k, steps[k]);
+}
+function label() { $('play').textContent = playing ? 'Pause' : 'Play'; }
+function loop(now) {
+  const dt = Math.min(now - last, 200); last = now;
+  if (playing) info.forEach(([k], i) => {
+    due[k] += dt; const n = Math.floor(due[k] / period(k));
+    if (n) { due[k] -= n * period(k); advance(k, n); paint(i); }
+  });
+  requestAnimationFrame(loop);
+}
+document.querySelector('main').addEventListener('click', e => { const b = e.target.closest('nav button'); if (b) { choose(b.dataset.k); $('big').scrollIntoView({ block: 'nearest' }); history.replaceState(null, '', '#' + b.dataset.k); } });
+$('play').addEventListener('click', () => { playing = !playing; label(); });
+$('speed').addEventListener('input', () => { $('sv').textContent = $('speed').value; });
+addEventListener('hashchange', () => choose(location.hash.slice(1)));
+info.forEach(([k], i) => { advance(k, 45); paint(i); }); choose('tree'); choose(location.hash.slice(1)); label(); requestAnimationFrame(loop);
+}
+</script></body></html>

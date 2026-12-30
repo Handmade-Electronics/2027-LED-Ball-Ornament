@@ -10,6 +10,13 @@ A battery-powered, USB-C rechargeable ornament with 137 white LEDs.
 > tested yet, so I don't recommend ordering your own until it has been.
 > The firmware is written, but has only been tested on a computer model of the board.
 
+## Light patterns
+
+[![Animation of the 18 light patterns on the round ornament](images/patterns.gif)](https://handmade-electronics.github.io/2027-LED-Ball-Ornament/)
+
+**[Open the live preview](https://handmade-electronics.github.io/2027-LED-Ball-Ornament/)** to see each
+pattern large and change its speed. This is a computer animation, not a video of a real board.
+
 ## Hardware
 
 | Function | Part |
@@ -32,7 +39,8 @@ A battery-powered, USB-C rechargeable ornament with 137 white LEDs.
 
 - [`hardware/`](hardware): KiCad 10 schematic, two-layer board, footprint and 3D models
 - [`firmware/`](firmware): Arduino code, with setup and upload instructions
-- [`images/`](images): pictures of the board
+- [`images/`](images): pictures of the board and its light patterns
+- [`docs/`](docs): the live preview page
 
 To view the design, open `hardware/2027-ornament.kicad_pro` in KiCad 10 or newer.
 
