@@ -59,7 +59,7 @@ Open the Serial Monitor at **9600 baud** with line ending **Newline**.
 
 | Command | What it does |
 |---|---|
-| `text HELLO` | Scrolls this text (up to 80 characters) |
+| `text HELLO` | Scrolls this text (up to 80 characters, see below) |
 | `pattern 3` | 1 sweep, 2 ripples, 3 diagonal, 4 rain, 5 starlight, 6 snow, 7 twinkle, 8 snowflake, 9 tree, 10 swirl |
 | `auto` | The text, then each pattern in turn |
 | `next` | Same as a short press of FUNCTION |
@@ -69,6 +69,10 @@ Open the Serial Monitor at **9600 baud** with line ending **Newline**.
 | `test` | Runs the LED test and prints how each LED is wired |
 | `led 17` | Lights one LED |
 | `help` | Lists the commands |
+
+**Text limit:** the scrolling text can be up to **80 characters**, including
+spaces. Anything past that is cut off without a warning. The limit is `MAX_TEXT`
+in `led_ornament.ino`.
 
 ## License
 

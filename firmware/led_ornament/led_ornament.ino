@@ -17,7 +17,8 @@
   Switching the power on runs the LED test, then carries on with whatever was
   showing last. A short press skips the test.
 
-  Type "help" in the Serial Monitor for the commands.
+  Type "help" in the Serial Monitor for the commands. The scrolling text can be
+  up to 80 characters, including spaces (see MAX_TEXT).
 
   Copyright (c) 2026 Handmade Electronics. Noncommercial use only:
   PolyForm Noncommercial License 1.0.0, see firmware/LICENSE.
@@ -90,6 +91,9 @@ const uint8_t LOW_SECONDS = 5;           // how long it must stay low
 
 // ---------------------------------------------------------------- Settings
 
+// The longest scrolling text, in characters, including spaces. Anything typed
+// past this is cut off. Each extra character uses 2 bytes of RAM and 1 byte of
+// EEPROM. Keep it at 240 or less, because the code counts characters in bytes.
 const uint8_t MAX_TEXT = 80;
 const uint16_t SETTINGS_MARK = 0x2705;   // tells saved settings from a blank memory
 
@@ -677,7 +681,7 @@ void updateBattery() {
 // ---------------------------------------------------------------- Commands
 
 void printHelp() {
-  Serial.println(F("text HELLO        scroll this text"));
+  Serial.println(F("text HELLO        scroll this text (up to 80 characters)"));
   Serial.println(F("pattern 3         1 sweep, 2 ripples, 3 diagonal, 4 rain, 5 starlight,"));
   Serial.println(F("                  6 snow, 7 twinkle, 8 snowflake, 9 tree, 10 swirl"));
   Serial.println(F("auto              text, then each pattern in turn"));
