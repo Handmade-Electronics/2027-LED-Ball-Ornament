@@ -50,22 +50,31 @@ const uint8_t TEST_LED_TICKS = 8;        // 0.1 seconds per LED
 const uint8_t TEST_LINE_TICKS = 12;      // per row and column
 const uint16_t TEST_ALL_TICKS = 2 * TICKS_PER_SECOND;
 
-const uint8_t PATTERN_COUNT = 10;
+const uint8_t PATTERN_COUNT = 19;
 const uint8_t DEFAULT_SPEED = 7;         // for text and for patterns
 // Ticks per column of text at speeds 1 to 9.
 const uint8_t SPEED_TICKS[9] = {18, 16, 14, 12, 10, 8, 7, 5, 4};
 // Ticks per step of each pattern at speed 7. Other speeds scale these.
 const uint8_t PATTERN_PACE[PATTERN_COUNT] = {
-  3,    // sweep
-  3,    // ripples
-  3,    // diagonal
+  3,    // tree
+  3,    // snowflake
+  3,    // turning snowflake
   3,    // rain
   3,    // starlight
   12,   // snow: one row down
   3,    // twinkle
-  3,    // snowflake
-  3,    // tree
   3,    // swirl
+  3,    // pinwheel
+  3,    // beacon
+  3,    // gears
+  3,    // galaxy
+  3,    // flower
+  3,    // orbits
+  3,    // heart
+  3,    // globe
+  3,    // star
+  3,    // ripples
+  3,    // life
 };
 
 // Brightness. The dimmest setting is still clearly lit.
@@ -263,29 +272,12 @@ uint8_t scramble(uint8_t i) {
   return i ^ (i >> 4);
 }
 
-// A soft band of light moves from left to right.
-void patternSweep() {
-  for (uint8_t x = 0; x < SIZE; x++) {
-    uint8_t level = fadeLevel(x * 18 - patternStep * 4);
-    for (uint8_t y = 0; y < SIZE; y++) canvas[y][x] = level;
-  }
-}
-
 // Rings of light spread out from the middle.
 void patternRipples() {
   for (uint8_t y = 0; y < SIZE; y++) {
     for (uint8_t x = 0; x < SIZE; x++) {
       uint8_t distance = pgm_read_byte(&distanceOf[y * SIZE + x]);
       canvas[y][x] = fadeLevel(distance * 2 - patternStep * 4);
-    }
-  }
-}
-
-// Soft diagonal bands move across the ball.
-void patternDiagonal() {
-  for (uint8_t y = 0; y < SIZE; y++) {
-    for (uint8_t x = 0; x < SIZE; x++) {
-      canvas[y][x] = fadeLevel((x + y) * 14 - patternStep * 4);
     }
   }
 }
@@ -332,12 +324,25 @@ void patternTwinkle() {
   for (uint8_t y = 0; y < SIZE; y++) {
     for (uint8_t x = 0; x < SIZE; x++) canvas[y][x] = canvas[y][x] * 15 / 16;
   }
-  if (random(3)) setPixel(random(SIZE), random(SIZE));
+  setPixel(random(SIZE), random(SIZE));
+  if (random(16) == 0) setPixel(random(SIZE), random(SIZE));  // now and then, a second one
 }
 
 // A snowflake glows and dims, but never goes dark.
 void patternSnowflake() {
   drawPicture(snowflakePicture, 95 + fadeLevel(patternStep * 2) / 8 * 5);
+}
+
+// A six-armed snowflake turns around the center LED in small, crisp steps. There
+// is no fading between them, because that would blur the arms.
+void patternTurningFlake() {
+  uint8_t picture = patternStep / 8 % 8;
+  for (uint8_t i = 0; i < SIZE * SIZE; i++) {
+    uint8_t half = i <= 84 ? i : 168 - i;
+    uint8_t level = pgm_read_byte(&turningFlake[picture][half / 2]);
+    if (half % 2) level >>= 4;
+    canvas[i / SIZE][i % SIZE] = (level & 15) * 17;
+  }
 }
 
 // A softly lit tree with twinkling lights and a bright star on top.
@@ -371,18 +376,202 @@ void patternSwirl() {
   }
 }
 
+// Quick rise, long fade: what a moving edge leaves behind.
+uint8_t tailLevel(uint8_t phase) {
+  return phase < 224 ? phase + phase / 8 : (255 - phase) * 8;
+}
+
+// Four curved blades spin around the center LED, each with a fading tail.
+void patternPinwheel() {
+  for (uint8_t y = 0; y < SIZE; y++) {
+    for (uint8_t x = 0; x < SIZE; x++) {
+      uint8_t angle = pgm_read_byte(&angleOf[y * SIZE + x]);
+      uint8_t distance = pgm_read_byte(&distanceOf[y * SIZE + x]);
+      canvas[y][x] = tailLevel(angle * 4 + distance - patternStep * 6);
+    }
+  }
+  setPixel(6, 6);
+}
+
+// One beam sweeps around like a lighthouse.
+void patternBeacon() {
+  for (uint8_t y = 0; y < SIZE; y++) {
+    for (uint8_t x = 0; x < SIZE; x++) {
+      uint8_t angle = pgm_read_byte(&angleOf[y * SIZE + x]);
+      canvas[y][x] = tailLevel(angle - patternStep * 4);
+    }
+  }
+  setPixel(6, 6);
+}
+
+// A three-bladed wheel turns one way, the six-bladed ring around it the other way.
+void patternGears() {
+  for (uint8_t y = 0; y < SIZE; y++) {
+    for (uint8_t x = 0; x < SIZE; x++) {
+      uint8_t angle = pgm_read_byte(&angleOf[y * SIZE + x]);
+      uint8_t distance = pgm_read_byte(&distanceOf[y * SIZE + x]);
+      canvas[y][x] = distance < 56 ? fadeLevel(angle * 3 - patternStep * 5)
+                                   : fadeLevel(angle * 6 + patternStep * 5);
+    }
+  }
+  setPixel(6, 6);
+}
+
+// Two arms wind up into a spiral, straighten out and wind the other way.
+void patternGalaxy() {
+  int8_t twist = int16_t(fadeLevel(patternStep)) - 127;
+  for (uint8_t y = 0; y < SIZE; y++) {
+    for (uint8_t x = 0; x < SIZE; x++) {
+      uint8_t angle = pgm_read_byte(&angleOf[y * SIZE + x]);
+      uint8_t distance = pgm_read_byte(&distanceOf[y * SIZE + x]);
+      canvas[y][x] = fadeLevel(angle * 2 + (int16_t(distance) * twist >> 5) - patternStep * 4);
+    }
+  }
+  setPixel(6, 6);
+}
+
+// Six-petaled rings bloom out from the middle and slowly turn.
+void patternFlower() {
+  for (uint8_t y = 0; y < SIZE; y++) {
+    for (uint8_t x = 0; x < SIZE; x++) {
+      uint8_t angle = pgm_read_byte(&angleOf[y * SIZE + x]);
+      uint8_t distance = pgm_read_byte(&distanceOf[y * SIZE + x]);
+      uint8_t petal = fadeLevel(angle * 6 - patternStep * 3) / 2;
+      canvas[y][x] = fadeLevel(distance * 2 + petal - patternStep * 4);
+    }
+  }
+}
+
+// Rings of light circle the center LED. Neighboring rings run in opposite directions.
+void patternOrbits() {
+  for (uint8_t y = 0; y < SIZE; y++) {
+    for (uint8_t x = 0; x < SIZE; x++) {
+      uint8_t angle = pgm_read_byte(&angleOf[y * SIZE + x]);
+      uint8_t distance = pgm_read_byte(&distanceOf[y * SIZE + x]);
+      uint8_t ring = (distance + 8) / 16;
+      uint8_t move = patternStep * (9 - ring);
+      canvas[y][x] = tailLevel((ring & 1 ? angle : -angle) + ring * 90 - move);
+    }
+  }
+  setPixel(6, 6);
+}
+
+// Heart-shaped rings bloom out from the center LED.
+void patternHeart() {
+  for (uint8_t i = 0; i < SIZE * SIZE; i++) {
+    uint8_t size = pgm_read_byte(&heartOf[i]);
+    canvas[i / SIZE][i % SIZE] = tailLevel(size * 2 - patternStep * 4);
+  }
+}
+
+// Slanted stripes run around the ball, so the ornament seems to turn.
+void patternGlobe() {
+  for (uint8_t y = 0; y < SIZE; y++) {
+    for (uint8_t x = 0; x < SIZE; x++) {
+      uint8_t turn = pgm_read_byte(&turnOf[y * SIZE + x]);
+      canvas[y][x] = fadeLevel(turn * 4 + y * 14 - patternStep * 4);
+    }
+  }
+}
+
+// A star on the center LED. Its straight and slanted rays take turns growing.
+void patternStar() {
+  uint8_t pulse = fadeLevel(patternStep * 3);
+  for (uint8_t y = 0; y < SIZE; y++) {
+    for (uint8_t x = 0; x < SIZE; x++) {
+      uint8_t across = abs(x - 6);
+      uint8_t down = abs(y - 6);
+      uint8_t shorter = min(across, down);
+      uint8_t longer = max(across, down);
+      int16_t straight = 255 - shorter * 90 - longer * (22 + (255 - pulse) / 6);
+      int16_t slanted = 255 - (longer - shorter) * 90 - longer * (28 + pulse / 6);
+      uint8_t distance = pgm_read_byte(&distanceOf[y * SIZE + x]);
+      int16_t level = fadeLevel(distance * 2 - patternStep * 4) / 5;
+      if (straight > level) level = straight;
+      if (slanted > level) level = slanted;
+      canvas[y][x] = level;
+    }
+  }
+}
+
+// Conway's Game of Life. New cells fade in and dying cells fade out. It starts
+// again from random cells when nothing new happens.
+uint16_t lifeCells[SIZE];                      // one bit per LED
+uint16_t lifeBefore[SIZE];
+uint8_t lifeAge;
+const uint8_t bitsIn[8] PROGMEM = {0, 1, 1, 2, 1, 2, 2, 3};
+
+void nextGeneration() {
+  bool restart = patternStep == 0 || lifeAge >= 60;
+  bool repeats = true;
+  uint16_t next[SIZE];
+  for (uint8_t y = 0; y < SIZE; y++) {
+    uint8_t left = (SIZE - pgm_read_byte(&rowWidth[y])) / 2;
+    uint16_t row = 0;
+    // Three rows, moved along so that the cell and its neighbors are bits 0 to 2.
+    uint16_t above = y ? lifeCells[y - 1] << 1 >> left : 0;
+    uint16_t here = lifeCells[y] << 1 >> left;
+    uint16_t below = y < SIZE - 1 ? lifeCells[y + 1] << 1 >> left : 0;
+    uint16_t bit = 1 << left;
+    for (uint8_t x = left; x < SIZE - left; x++) {
+      bool alive;
+      if (restart) {
+        alive = random(5) < 2;
+      } else {
+        // The cell and its 8 neighbors.
+        uint8_t count = pgm_read_byte(&bitsIn[above & 7]) + pgm_read_byte(&bitsIn[here & 7]) +
+                        pgm_read_byte(&bitsIn[below & 7]);
+        alive = count == 3 || (count == 4 && (here & 2));
+      }
+      if (alive) row |= bit;
+      above >>= 1;
+      here >>= 1;
+      below >>= 1;
+      bit <<= 1;
+    }
+    next[y] = row;
+    if (row != lifeBefore[y]) repeats = false;
+  }
+  memcpy(lifeBefore, lifeCells, sizeof(next));
+  memcpy(lifeCells, next, sizeof(next));
+  if (restart) lifeAge = 0;
+  else if (repeats && lifeAge < 57) lifeAge = 57;  // show it a little longer
+  else lifeAge++;
+}
+
+void patternLife() {
+  if (patternStep % 20 == 0) nextGeneration();
+  for (uint8_t y = 0; y < SIZE; y++) {
+    for (uint8_t x = 0; x < SIZE; x++) {
+      uint8_t level = canvas[y][x];
+      if (lifeCells[y] >> x & 1) level += (255 - level + 3) / 4;
+      else level -= (level + 7) / 8;
+      canvas[y][x] = level;
+    }
+  }
+}
+
 void stepPattern() {
   switch (settings.pattern) {
-    case 0: patternSweep(); break;
-    case 1: patternRipples(); break;
-    case 2: patternDiagonal(); break;
+    case 0: patternTree(); break;
+    case 1: patternSnowflake(); break;
+    case 2: patternTurningFlake(); break;
     case 3: patternRain(); break;
     case 4: patternStarlight(); break;
     case 5: patternSnow(); break;
     case 6: patternTwinkle(); break;
-    case 7: patternSnowflake(); break;
-    case 8: patternTree(); break;
-    case 9: patternSwirl(); break;
+    case 7: patternSwirl(); break;
+    case 8: patternPinwheel(); break;
+    case 9: patternBeacon(); break;
+    case 10: patternGears(); break;
+    case 11: patternGalaxy(); break;
+    case 12: patternFlower(); break;
+    case 13: patternOrbits(); break;
+    case 14: patternHeart(); break;
+    case 15: patternGlobe(); break;
+    case 16: patternStar(); break;
+    case 17: patternRipples(); break;
+    case 18: patternLife(); break;
   }
   patternStep++;
   show();
@@ -682,8 +871,10 @@ void updateBattery() {
 
 void printHelp() {
   Serial.println(F("text HELLO        scroll this text (up to 80 characters)"));
-  Serial.println(F("pattern 3         1 sweep, 2 ripples, 3 diagonal, 4 rain, 5 starlight,"));
-  Serial.println(F("                  6 snow, 7 twinkle, 8 snowflake, 9 tree, 10 swirl"));
+  Serial.println(F("pattern 3         1 tree, 2 snowflake, 3 turning snowflake, 4 rain,"));
+  Serial.println(F("                  5 starlight, 6 snow, 7 twinkle, 8 swirl, 9 pinwheel,"));
+  Serial.println(F("                  10 beacon, 11 gears, 12 galaxy, 13 flower, 14 orbits,"));
+  Serial.println(F("                  15 heart, 16 globe, 17 star, 18 ripples, 19 life"));
   Serial.println(F("auto              text, then each pattern in turn"));
   Serial.println(F("next              same as a short press of FUNCTION"));
   Serial.println(F("speed text 7      1 slow to 9 fast"));
