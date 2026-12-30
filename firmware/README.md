@@ -60,7 +60,7 @@ Open the Serial Monitor at **9600 baud** with line ending **Newline**.
 | Command | What it does |
 |---|---|
 | `text HELLO` | Scrolls this text (up to 80 characters, see below) |
-| `pattern 3` | 1 tree, 2 snowflake, 3 turning snowflake, 4 star, 5 heart, 6 rain, 7 starlight, 8 snow, 9 twinkle, 10 swirl, 11 pinwheel, 12 beacon, 13 gears, 14 galaxy, 15 flower, 16 orbits, 17 globe, 18 ripples, 19 life |
+| `pattern 3` | 1 tree, 2 snowflake, 3 star, 4 heart, 5 rain, 6 starlight, 7 snow, 8 twinkle, 9 swirl, 10 pinwheel, 11 beacon, 12 gears, 13 galaxy, 14 flower, 15 orbits, 16 globe, 17 ripples, 18 life |
 | `auto` | The text, then each pattern in turn |
 | `next` | Same as a short press of FUNCTION |
 | `speed text 7`, `speed pattern 7` | 1 slow to 9 fast |

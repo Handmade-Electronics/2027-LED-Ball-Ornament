@@ -50,7 +50,7 @@ const uint8_t TEST_LED_TICKS = 8;        // 0.1 seconds per LED
 const uint8_t TEST_LINE_TICKS = 12;      // per row and column
 const uint16_t TEST_ALL_TICKS = 2 * TICKS_PER_SECOND;
 
-const uint8_t PATTERN_COUNT = 19;
+const uint8_t PATTERN_COUNT = 18;
 const uint8_t DEFAULT_SPEED = 7;         // for text and for patterns
 // Ticks per column of text at speeds 1 to 9.
 const uint8_t SPEED_TICKS[9] = {18, 16, 14, 12, 10, 8, 7, 5, 4};
@@ -58,7 +58,6 @@ const uint8_t SPEED_TICKS[9] = {18, 16, 14, 12, 10, 8, 7, 5, 4};
 const uint8_t PATTERN_PACE[PATTERN_COUNT] = {
   3,    // tree
   3,    // snowflake
-  3,    // turning snowflake
   3,    // star
   3,    // heart
   3,    // rain
@@ -333,18 +332,6 @@ void patternSnowflake() {
   drawPicture(snowflakePicture, 95 + fadeLevel(patternStep * 2) / 8 * 5);
 }
 
-// The snowflake from the pattern above turns around the center LED in small, crisp
-// steps. There is no fading between them, because that would blur the arms.
-void patternTurningFlake() {
-  uint8_t picture = patternStep / 12 % 8;
-  for (uint8_t i = 0; i < SIZE * SIZE; i++) {
-    uint8_t half = i <= 84 ? i : 168 - i;
-    uint8_t level = pgm_read_byte(&turningFlake[picture][half / 2]);
-    if (half % 2) level >>= 4;
-    canvas[i / SIZE][i % SIZE] = (level & 15) * 17;
-  }
-}
-
 // A softly lit tree with twinkling lights and a bright star on top.
 void patternTree() {
   for (uint8_t y = 0; y < SIZE; y++) {
@@ -555,23 +542,22 @@ void stepPattern() {
   switch (settings.pattern) {
     case 0: patternTree(); break;
     case 1: patternSnowflake(); break;
-    case 2: patternTurningFlake(); break;
-    case 3: patternStar(); break;
-    case 4: patternHeart(); break;
-    case 5: patternRain(); break;
-    case 6: patternStarlight(); break;
-    case 7: patternSnow(); break;
-    case 8: patternTwinkle(); break;
-    case 9: patternSwirl(); break;
-    case 10: patternPinwheel(); break;
-    case 11: patternBeacon(); break;
-    case 12: patternGears(); break;
-    case 13: patternGalaxy(); break;
-    case 14: patternFlower(); break;
-    case 15: patternOrbits(); break;
-    case 16: patternGlobe(); break;
-    case 17: patternRipples(); break;
-    case 18: patternLife(); break;
+    case 2: patternStar(); break;
+    case 3: patternHeart(); break;
+    case 4: patternRain(); break;
+    case 5: patternStarlight(); break;
+    case 6: patternSnow(); break;
+    case 7: patternTwinkle(); break;
+    case 8: patternSwirl(); break;
+    case 9: patternPinwheel(); break;
+    case 10: patternBeacon(); break;
+    case 11: patternGears(); break;
+    case 12: patternGalaxy(); break;
+    case 13: patternFlower(); break;
+    case 14: patternOrbits(); break;
+    case 15: patternGlobe(); break;
+    case 16: patternRipples(); break;
+    case 17: patternLife(); break;
   }
   patternStep++;
   show();
@@ -871,10 +857,10 @@ void updateBattery() {
 
 void printHelp() {
   Serial.println(F("text HELLO        scroll this text (up to 80 characters)"));
-  Serial.println(F("pattern 3         1 tree, 2 snowflake, 3 turning snowflake, 4 star, 5 heart,"));
-  Serial.println(F("                  6 rain, 7 starlight, 8 snow, 9 twinkle, 10 swirl,"));
-  Serial.println(F("                  11 pinwheel, 12 beacon, 13 gears, 14 galaxy, 15 flower,"));
-  Serial.println(F("                  16 orbits, 17 globe, 18 ripples, 19 life"));
+  Serial.println(F("pattern 3         1 tree, 2 snowflake, 3 star, 4 heart, 5 rain, 6 starlight,"));
+  Serial.println(F("                  7 snow, 8 twinkle, 9 swirl, 10 pinwheel, 11 beacon,"));
+  Serial.println(F("                  12 gears, 13 galaxy, 14 flower, 15 orbits,"));
+  Serial.println(F("                  16 globe, 17 ripples, 18 life"));
   Serial.println(F("auto              text, then each pattern in turn"));
   Serial.println(F("next              same as a short press of FUNCTION"));
   Serial.println(F("speed text 7      1 slow to 9 fast"));
